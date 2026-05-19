@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.env
+.venv
+venv/
+
+# Modelo treinado (grande demais para o git)
+backend/model/saved/career_model.keras
+
+# Node / Angular
+frontend/career-compass/node_modules/
+frontend/career-compass/dist/
+frontend/career-compass/.angular/
+
+# OS
+.DS_Store
+Thumbs.db

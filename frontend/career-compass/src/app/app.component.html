@@ -1,0 +1,195 @@
+<header class="hero">
+  <div class="hero__inner">
+    <div class="hero__badge">IA + Educação</div>
+    <h1 class="hero__title">Career <span>Compass</span></h1>
+    <p class="hero__subtitle">Descubra sua vocação profissional com base no seu perfil acadêmico — powered by rede neural com 87% de acurácia.</p>
+  </div>
+  <div class="hero__orb hero__orb--1"></div>
+  <div class="hero__orb hero__orb--2"></div>
+</header>
+
+<main class="page">
+
+  <!-- ── FORMULÁRIO ──────────────────────────────────────── -->
+  @if (!result()) {
+  <form class="card" (ngSubmit)="submit()" #f="ngForm">
+
+    <!-- Perfil pessoal -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </span>
+        <div>
+          <h2 class="section__title">Perfil Pessoal</h2>
+          <p class="section__desc">Informações gerais sobre o aluno</p>
+        </div>
+      </div>
+
+      <!-- Toggles como linhas horizontais -->
+      <div class="toggle-rows">
+        <div class="toggle-row">
+          <span class="toggle-row__label">Gênero</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle" [class.active]="form.gender === 0" (click)="form.gender = 0">Masculino</button>
+            <button type="button" class="toggle" [class.active]="form.gender === 1" (click)="form.gender = 1">Feminino</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span class="toggle-row__label">Emprego de meio período</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle" [class.active]="form.part_time_job === 0" (click)="form.part_time_job = 0">Não</button>
+            <button type="button" class="toggle" [class.active]="form.part_time_job === 1" (click)="form.part_time_job = 1">Sim</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span class="toggle-row__label">Atividades extracurriculares</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle" [class.active]="form.extracurricular_activities === 0" (click)="form.extracurricular_activities = 0">Não</button>
+            <button type="button" class="toggle" [class.active]="form.extracurricular_activities === 1" (click)="form.extracurricular_activities = 1">Sim</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders em 2 colunas -->
+      <div class="slider-grid">
+        <div class="slider-field">
+          <div class="slider-field__header">
+            <div>
+              <span class="slider-field__label">Dias de falta</span>
+              <span class="slider-field__hint">por mês</span>
+            </div>
+            <span class="value-badge">{{ form.absence_days }} {{ form.absence_days === 1 ? 'dia' : 'dias' }}</span>
+          </div>
+          <input type="range" min="0" max="10" [(ngModel)]="form.absence_days" name="absence_days" class="slider">
+          <div class="range-labels"><span>0 dias</span><span>10 dias</span></div>
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-field__header">
+            <div>
+              <span class="slider-field__label">Horas de estudo autônomo</span>
+              <span class="slider-field__hint">por semana</span>
+            </div>
+            <span class="value-badge">{{ form.weekly_self_study_hours }}h</span>
+          </div>
+          <input type="range" min="0" max="50" [(ngModel)]="form.weekly_self_study_hours" name="weekly" class="slider">
+          <div class="range-labels"><span>0h</span><span>50h</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desempenho acadêmico -->
+    <section class="section">
+      <div class="section__head">
+        <span class="section__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </span>
+        <div>
+          <h2 class="section__title">Desempenho Acadêmico</h2>
+          <p class="section__desc">Notas de 0 a 100 em cada disciplina</p>
+        </div>
+      </div>
+
+      <div class="subjects-grid">
+        @for (sub of subjects; track sub.key) {
+        <div class="subject-card">
+          <div class="subject-card__header">
+            <span class="subject-card__emoji">{{ sub.icon }}</span>
+            <span class="subject-card__name">{{ sub.label }}</span>
+            <span class="subject-card__score"
+              [class.score--high]="getScore(sub.key) >= 80"
+              [class.score--med]="getScore(sub.key) >= 50 && getScore(sub.key) < 80"
+              [class.score--low]="getScore(sub.key) < 50">
+              {{ getScore(sub.key) }}
+            </span>
+          </div>
+          <input type="range" min="0" max="100"
+            [value]="getScore(sub.key)"
+            (input)="setScore(sub.key, +$any($event.target).value)"
+            class="slider slider--subject">
+        </div>
+        }
+      </div>
+    </section>
+
+    @if (error()) {
+    <div class="alert alert--error" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ error() }}
+    </div>
+    }
+
+    <button type="submit" class="btn-primary" [class.btn--loading]="loading()" [disabled]="loading()">
+      @if (loading()) {
+        <span class="spinner"></span> Analisando perfil...
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Descobrir minha carreira
+      }
+    </button>
+  </form>
+  }
+
+  <!-- ── RESULTADO ───────────────────────────────────────── -->
+  @if (result(); as r) {
+  <div class="result-wrapper">
+
+    <div class="result-hero">
+      <div class="result-hero__icon">{{ getIcon(r.recommended_career) }}</div>
+      <p class="result-hero__label">Carreira Recomendada</p>
+      <h2 class="result-hero__career">{{ translate(r.recommended_career) }}</h2>
+      <span class="confidence-badge" [class]="'confidence-badge--' + getConfidenceClass(r.confidence)">
+        {{ getConfidenceLabel(r.confidence) }} · {{ (r.confidence * 100).toFixed(1) }}%
+      </span>
+    </div>
+
+    <div class="card result-card">
+      <h3 class="result-card__title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Top 5 carreiras mais prováveis
+      </h3>
+
+      <div class="bar-list">
+        @for (item of r.top_5; track item.career; let i = $index) {
+        <div class="bar-item" [class.bar-item--first]="i === 0">
+          <div class="bar-item__meta">
+            <span class="bar-item__rank">{{ i + 1 }}</span>
+            <span class="bar-item__icon">{{ getIcon(item.career) }}</span>
+            <span class="bar-item__name">{{ translate(item.career) }}</span>
+            <span class="bar-item__pct">{{ (item.probability * 100).toFixed(1) }}%</span>
+          </div>
+          <div class="bar-item__track">
+            <div class="bar-item__fill"
+              [class.bar-item__fill--first]="i === 0"
+              [style.width]="getBarWidth(item.probability)">
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <button class="btn-secondary" (click)="reset()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Fazer nova consulta
+    </button>
+  </div>
+  }
+
+</main>
+
+<footer class="footer">
+  <p>Career Compass · Rede Neural com <strong>87,54%</strong> de acurácia · 16 carreiras · 5.331 alunos</p>
+</footer>
